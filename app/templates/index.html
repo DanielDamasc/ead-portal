@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Portal EaD (PoC)</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; color: #222; background: #f4f6f8; }
+    header { background: {{ cor }}; color: #fff; padding: 24px 32px; }
+    header h1 { margin: 0 0 8px 0; font-size: 28px; }
+    header p { margin: 2px 0; font-size: 15px; }
+    main { max-width: 960px; margin: 24px auto; padding: 0 16px; }
+    section { background: #fff; border-radius: 8px; padding: 20px 24px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+    h2 { margin-top: 0; font-size: 20px; }
+    .curso { border-bottom: 1px solid #e5e8eb; padding: 10px 0; }
+    .curso:last-child { border-bottom: none; }
+    .curso strong { font-size: 16px; }
+    .muted { color: #666; font-size: 14px; }
+    label { display: block; margin-top: 10px; font-size: 14px; }
+    input, select { width: 100%; max-width: 420px; padding: 8px; margin-top: 4px; box-sizing: border-box; }
+    button { margin-top: 14px; padding: 10px 20px; background: {{ cor }}; color: #fff; border: 0; border-radius: 4px; font-size: 15px; cursor: pointer; }
+    .msg-ok { background: #e8f5e9; color: #1b5e20; padding: 10px 14px; border-radius: 4px; margin-bottom: 12px; }
+    .msg-erro { background: #fdecea; color: #b71c1c; padding: 10px 14px; border-radius: 4px; margin-bottom: 12px; }
+    table { border-collapse: collapse; width: 100%; font-size: 14px; }
+    th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #e5e8eb; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Portal EaD (PoC)</h1>
+    <p>Versão <strong>{{ versao }}</strong></p>
+    <p>Instância: <strong>{{ instancia }}</strong> | Zona: <strong>{{ zona }}</strong> | Servidor: {{ servidor }}</p>
+  </header>
+  <main>
+    {% if erro_banco %}
+    <section>
+      <div class="msg-erro">O banco de dados está indisponível no momento. O portal segue no ar e tenta de novo a cada acesso.</div>
+    </section>
+    {% endif %}
+
+    <section>
+      <h2>Cursos disponíveis</h2>
+      {% for c in cursos %}
+      <div class="curso">
+        <strong>{{ c.nome }}</strong> <span class="muted">({{ c.carga_horaria }} h)</span><br>
+        <span class="muted">{{ c.descricao }}</span>
+      </div>
+      {% else %}
+      <p class="muted">Nenhum curso para exibir.</p>
+      {% endfor %}
+    </section>
+
+    <section>
+      <h2>Matrícula</h2>
+      {% if ok %}<div class="msg-ok">{{ ok }}</div>{% endif %}
+      {% if erro %}<div class="msg-erro">{{ erro }}</div>{% endif %}
+      <form method="post" action="/matricula">
+        <label>Nome do aluno
+          <input type="text" name="aluno" maxlength="120" required>
+        </label>
+        <label>E-mail
+          <input type="email" name="email" maxlength="160" required>
+        </label>
+        <label>Curso
+          <select name="curso_id" required>
+            {% for c in cursos %}<option value="{{ c.id }}">{{ c.nome }}</option>{% endfor %}
+          </select>
+        </label>
+        <button type="submit">Matricular</button>
+      </form>
+    </section>
+
+    <section>
+      <h2>Matrículas recentes</h2>
+      <p class="muted">Total no banco: {{ total_matriculas }}. A coluna Instância mostra qual servidor gravou cada matrícula.</p>
+      <table>
+        <tr><th>Aluno</th><th>Curso</th><th>Instância</th><th>Data</th></tr>
+        {% for m in recentes %}
+        <tr><td>{{ m.aluno }}</td><td>{{ m.curso }}</td><td>{{ m.instancia }}</td><td>{{ m.criado_em }}</td></tr>
+        {% else %}
+        <tr><td colspan="4" class="muted">Nenhuma matrícula ainda.</td></tr>
+        {% endfor %}
+      </table>
+    </section>
+  </main>
+</body>
+</html>
